@@ -1,0 +1,57 @@
+name: Build RayVision IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26.4
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.4.app
+          xcodebuild -version
+          sw_vers
+
+      - name: Cache Swift Package Manager
+        uses: actions/cache@v4
+        with:
+          path: build/SourcePackages
+          key: ${{ runner.os }}-spm-${{ hashFiles('RayVision.xcodeproj/project.pbxproj') }}
+          restore-keys: ${{ runner.os }}-spm-
+
+      - name: Build unsigned app
+        run: |
+          mkdir -p build
+          xcodebuild clean build \
+            -project RayVision.xcodeproj \
+            -scheme RayVision \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        run: |
+          APP_PATH=$(find build/DerivedData -name "RayVision.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then echo "App not found"; exit 1; fi
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          cd build && zip -qry RayVision.ipa Payload
+          ls -lh build/RayVision.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: RayVision-unsigned-IPA
+          path: build/RayVision.ipa
+          retention-days: 30
