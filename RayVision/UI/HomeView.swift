@@ -211,7 +211,7 @@ struct HomeView: View {
 // Small helper that keeps aspect ratio correct for both live frames and captures.
 private extension Image {
     func resizing(fill: Bool) -> some View {
-        self.resizable(resizingMode: fill ? .stretch : .fit)
+        self.resizable(resizingMode: .stretch)
             .aspectRatio(contentMode: fill ? .fill : .fit)
             .frame(maxWidth: .infinity, maxHeight: fill ? 260 : nil)
             .clipped()

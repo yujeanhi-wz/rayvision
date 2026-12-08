@@ -17,10 +17,8 @@ final class AppState: ObservableObject {
     let speech = SpeechOutput()
     let history = HistoryStore()
 
-    private let settingsStore = SettingsStore()
-
     init() {
-        settings = settingsStore.load()
+        settings = SettingsStore.load()
         glasses.onCaptureButtonPressed = { [weak self] in
             Task { @MainActor in
                 guard let self, self.settings.captureButtonTrigger else { return }
@@ -36,7 +34,7 @@ final class AppState: ObservableObject {
     }
 
     func updateSettings() {
-        settingsStore.save(settings)
+        SettingsStore.save(settings)
     }
 
     func register() async {

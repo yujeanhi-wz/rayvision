@@ -5,7 +5,7 @@ import SwiftUI
 /// When Ray-Ban Meta glasses are connected they are the Bluetooth audio output,
 /// so the result is heard directly from the glasses.
 @MainActor
-final class SpeechOutput: NSObject, ObservableObject {
+final class SpeechOutput: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     @Published private(set) var isSpeaking = false
 
     private let synthesizer = AVSpeechSynthesizer()
