@@ -46,8 +46,7 @@ jobs:
           if [ -z "$APP_PATH" ]; then echo "App not found"; exit 1; fi
           mkdir -p build/Payload
           cp -R "$APP_PATH" build/Payload/
-          cd build && zip -qry RayVision.ipa Payload
-          ls -lh build/RayVision.ipa
+          cd build && zip -qry RayVision.ipa Payload && ls -lh RayVision.ipa
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
